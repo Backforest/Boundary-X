@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BoundaryX – Cricket News</title>
+<meta name="theme-color" content="#022c22">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Segoe UI,sans-serif}
+body{background:radial-gradient(circle at top,#0f172a,#020617);color:#e5e7eb}
+header{background:#020617;padding:20px;text-align:center;border-bottom:1px solid #14532d}
+header h1{color:#22c55e;font-size:2.4rem}
+header p{color:#9ca3af}
+main{max-width:900px;margin:30px auto;padding:20px}
+.section{background:#020617;border:1px solid #1f2937;border-radius:16px;padding:20px;margin-bottom:30px}
+.section h2{color:#22c55e;margin-bottom:10px}
+input,textarea{
+  width:100%;padding:10px;margin-top:10px;
+  background:#020617;border:1px solid #1f2937;color:white;border-radius:8px
+}
+button{
+  margin-top:12px;background:#22c55e;color:#020617;
+  border:none;padding:10px 18px;border-radius:20px;
+  font-weight:bold;cursor:pointer
+}
+.post{
+  background:#020617;border:1px solid #1f2937;
+  border-radius:16px;padding:25px;margin-bottom:25px
+}
+.post img{width:100%;border-radius:12px;margin-bottom:15px}
+.post h3{color:#22c55e}
+.post p{margin-top:8px;color:#d1d5db}
+.actions{margin-top:12px;display:flex;gap:10px;flex-wrap:wrap}
+.actions button{
+  background:#020617;border:1px solid #1f2937;
+  color:white;padding:6px 14px;border-radius:20px
+}
+.badge{font-size:12px;color:#22c55e}
+footer{text-align:center;padding:20px;color:#6b7280;border-top:1px solid #1f2937}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>BoundaryX</h1>
+  <p>Professional Cricket News Platform</p>
+</header>
+
+<main>
+
+<!-- ADMIN POST -->
+<div class="section">
+  <h2>👑 Admin Post (Photo Allowed)</h2>
+  <input id="apass" type="password" placeholder="Admin password">
+  <input id="atitle" placeholder="Post title">
+  <input id="aimg" type="file" accept="image/*">
+  <textarea id="adesc" rows="4" placeholder="Post description"></textarea>
+  <button onclick="addAdminPost()">Publish as Admin</button>
+</div>
+
+<!-- USER POST -->
+<div class="section">
+  <h2>👥 Public Post (Text Only)</h2>
+  <input id="uname" placeholder="Your name">
+  <textarea id="udesc" rows="3" placeholder="Write cricket news / opinion"></textarea>
+  <button onclick="addUserPost()">Post</button>
+</div>
+
+<div id="posts"></div>
+
+</main>
+
+<footer>© 2026 BoundaryX • Stadium Light Experience 🏏</footer>
+
+<script>
+const ADMIN_PASS="boundaryx123"
+let posts=JSON.parse(localStorage.getItem("bx_all_posts"))||[]
+const box=document.getElementById("posts")
+
+function addAdminPost(){
+  if(apass.value!==ADMIN_PASS){alert("Wrong admin password");return}
+  if(!atitle.value||!adesc.value){alert("Fill all fields");return}
+
+  const r=new FileReader()
+  r.onload=()=>{
+    posts.unshift({
+      role:"admin",
+      title:atitle.value,
+      desc:adesc.value,
+      img:r.result,
+      by:"BoundaryX Admin",
+      like:0,dis:0
+    })
+    saveClear()
+  }
+  if(aimg.files[0]) r.readAsDataURL(aimg.files[0])
+  else r.onload()
+}
+
+function addUserPost(){
+  if(!uname.value||!udesc.value){alert("Name & post required");return}
+  posts.unshift({
+    role:"user",
+    title:"User Post",
+    desc:udesc.value,
+    img:"",
+    by:uname.value,
+    like:0,dis:0
+  })
+  saveClear()
+}
+
+function react(i,t){
+  t==="l"?posts[i].like++:posts[i].dis++
+  save()
+}
+
+function saveClear(){
+  localStorage.setItem("bx_all_posts",JSON.stringify(posts))
+  atitle.value=adesc.value=apass.value=uname.value=udesc.value=""
+  aimg.value=""
+  render()
+}
+
+function save(){
+  localStorage.setItem("bx_all_posts",JSON.stringify(posts))
+  render()
+}
+
+function render(){
+  box.innerHTML=""
+  posts.forEach((p,i)=>{
+    box.innerHTML+=`
+    <div class="post">
+      ${p.img?`<img src="${p.img}">`:""}
+      <h3>${p.title}</h3>
+      <p>${p.desc}</p>
+      <div class="badge">Posted by: ${p.by} ${p.role==="admin"?"(Admin)":""}</div>
+      <div class="actions">
+        <button onclick="react(${i},'l')">❤️ ${p.like}</button>
+        <button onclick="react(${i},'d')">💔 ${p.dis}</button>
+      </div>
+    </div>`
+  })
+}
+render()
+</script>
+
+</body>
+</html>
